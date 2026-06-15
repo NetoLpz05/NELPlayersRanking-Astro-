@@ -1,0 +1,191 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PlayerCard from '../../components/PlayerCard.astro';
+import { teamsData } from '../../data/teams';
+
+export function getStaticPaths() {
+  return teamsData.map((team) => ({
+    params: { id: team.id },
+    props: { team },
+  }));
+}
+
+const { team } = Astro.props;
+
+const totalValuation = team.players.reduce((sum, p) => sum + p.currentBid, 0);
+const formattedValuation = new Intl.NumberFormat('ja-JP').format(totalValuation);
+
+const master = team.players.find(p => p.isMaster);
+const roster = team.players.filter(p => !p.isMaster);
+
+const sortedRoster = [...roster].sort((a, b) => b.currentBid - a.currentBid);
+---
+
+<Layout title={`${team.name} - Liga Neo Egoísta`} description={team.description}>
+  <div class="space-y-12">
+    <!-- Back button -->
+    <a href="/" class="inline-flex items-center gap-2 text-sm font-mono text-slate-500 hover:text-bl-cyan transition-colors duration-200 group">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform duration-300">
+        <path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" />
+      </svg>
+      VOLVER AL PANEL DE LA LIGA
+    </a>
+
+    <!-- Team Hero Section -->
+    <section 
+      class="relative overflow-hidden rounded-3xl border border-white/10 p-8 md:p-12 glass-panel"
+      style={`--team-glow-hero: ${team.accentColor};`}
+    >
+      <!-- Background Banner Gradient -->
+      <div class={`absolute inset-0 -z-20 bg-gradient-to-r ${team.bannerGradient}`}></div>
+      <div 
+        class="absolute -right-24 -bottom-24 -z-10 w-96 h-96 rounded-full blur-3xl opacity-20"
+        style={`background-color: ${team.accentColor};`}
+      ></div>
+
+      <!-- Main Header Details -->
+      <div class="flex flex-col md:flex-row gap-8 items-center md:items-start text-center md:text-left justify-between">
+        <div class="space-y-4 max-w-2xl">
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-white/10 border border-white/20 text-slate-300">
+              {team.country}
+            </span>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-bl-cyan/10 border border-bl-cyan/20 text-bl-cyan">
+              Neo Egoist League
+            </span>
+          </div>
+          <h2 class="font-display font-black text-4xl md:text-6xl tracking-wide text-white">
+            {team.name}
+          </h2>
+          <p class="text-slate-300 text-lg leading-relaxed font-sans">
+            {team.description}
+          </p>
+        </div>
+
+        <!-- Team Big Logo -->
+        <div 
+          class="w-36 h-36 rounded-2xl overflow-hidden bg-slate-950/80 border border-white/15 flex items-center justify-center p-4 shadow-2xl animate-neon-pulse"
+          style={`--glow-color: ${team.accentColor};`}
+        >
+          <img src={team.logoUrl} alt={`Escudo de ${team.name}`} class="max-w-full max-h-full object-contain" />
+        </div>
+      </div>
+
+      <!-- Quick Metrics Info Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 mt-8 border-t border-white/10 font-mono text-center sm:text-left">
+        <div>
+          <span class="text-xs text-slate-500 block uppercase tracking-wider">Filosofía de Juego</span>
+          <span class="text-md font-bold text-white mt-1 block">{team.playstyle}</span>
+        </div>
+        <div>
+          <span class="text-xs text-slate-500 block uppercase tracking-wider">Valoración Total de Plantilla</span>
+          <span class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-bl-cyan mt-1 block">
+            ¥{formattedValuation} <span class="text-sm">M</span>
+          </span>
+        </div>
+        <div>
+          <span class="text-xs text-slate-500 block uppercase tracking-wider">Jugadores en Subasta</span>
+          <span class="text-2xl font-black text-white mt-1 block">{sortedRoster.length}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Master Striker Spotlight -->
+    {master && (
+      <section class="space-y-6">
+        <h3 class="font-display font-bold text-2xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-200 flex items-center gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 text-amber-400">
+            <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.6 3.102-1.196 4.622c-.21.81.674 1.455 1.374.978L10 15.688l4.183 2.63c.7.442 1.585-.203 1.374-.978l-1.197-4.622 3.6-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" clip-rule="evenodd" />
+          </svg>
+          MASTER STRIKER
+        </h3>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          <div class="lg:col-span-1 flex flex-col">
+            <PlayerCard player={master} teamColor={team.accentColor} />
+          </div>
+          
+          <div class="lg:col-span-2 glass-panel border border-white/5 rounded-2xl p-6 flex flex-col justify-between">
+            <div class="space-y-4">
+              <h4 class="font-display font-bold text-xl text-white">Rol de Mentor y Líder Mundial</h4>
+              <p class="text-slate-300 text-sm leading-relaxed font-sans">
+                Como Master Striker, {master.name} es responsable de guiar e implementar el estilo táctico del equipo. Al ser un jugador profesional consagrado a nivel global, sirve de tutor para canalizar y potenciar el egoísmo de cada talento de Blue Lock. Su nivel competitivo define el estándar que sus pupilos deben alcanzar.
+              </p>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                <div class="bg-white/5 border border-white/5 rounded-xl p-4">
+                  <span class="text-[10px] font-mono text-slate-500 uppercase block tracking-wider">Efecto en Roster</span>
+                  <span class="text-sm font-semibold text-slate-200 mt-1 block">Catalizador de Talento</span>
+                </div>
+                <div class="bg-white/5 border border-white/5 rounded-xl p-4">
+                  <span class="text-[10px] font-mono text-slate-500 uppercase block tracking-wider">Estado de Subasta</span>
+                  <span class="text-sm font-semibold text-amber-400 mt-1 block">Exento (Jugador Profesional)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Decorative Hexagon Badge -->
+            <div class="pt-6 border-t border-white/5 flex items-center gap-4 text-xs font-mono text-slate-500 mt-6 lg:mt-0">
+              <div class="w-8 h-8 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                ★
+              </div>
+              <span>FILOSOFÍA APLICADA: {team.playstyle.toUpperCase()}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Roster Grid -->
+    <section class="space-y-6">
+      <h3 class="font-display font-bold text-2xl tracking-wider text-white flex items-center gap-2.5">
+        <svg viewBox="0 0 100 100" class="w-6 h-6 text-bl-cyan fill-current animate-pulse">
+          <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" />
+        </svg>
+        PLANTILLA DE JUGADORES (BLUE LOCK)
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {sortedRoster.map(player => (
+          <PlayerCard player={player} teamColor={team.accentColor} />
+        ))}
+      </div>
+    </section>
+
+    <!-- Comparative Table of Bids / Rankings -->
+    <section class="glass-panel border border-white/5 rounded-2xl p-6 md:p-8">
+      <h3 class="font-display font-bold text-xl text-white mb-6">Comparativa de Subastas de la Plantilla</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left font-mono text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-white/10 text-slate-500 pb-3">
+              <th class="py-3 font-semibold uppercase tracking-wider">Jugador</th>
+              <th class="py-3 font-semibold uppercase tracking-wider">Posición</th>
+              <th class="py-3 font-semibold uppercase tracking-wider text-right">Valor de Oferta (Yen)</th>
+              <th class="py-3 font-semibold uppercase tracking-wider text-right">Porcentaje de Plantilla</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/5 text-slate-300">
+            {sortedRoster.map(player => {
+              const percentage = totalValuation > 0 ? ((player.currentBid / totalValuation) * 100).toFixed(1) : '0';
+              return (
+                <tr class="hover:bg-white/[0.02] transition-colors duration-150">
+                  <td class="py-3.5 font-sans font-bold text-white">{player.name}</td>
+                  <td class="py-3.5">
+                    <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-white/5 border border-white/10 text-slate-400">
+                      {player.position}
+                    </span>
+                  </td>
+                  <td class="py-3.5 text-right text-bl-cyan font-bold">
+                    ¥{new Intl.NumberFormat('ja-JP').format(player.currentBid)} M
+                  </td>
+                  <td class="py-3.5 text-right text-slate-400">{percentage}%</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Layout>

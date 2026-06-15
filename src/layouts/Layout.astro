@@ -1,0 +1,97 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = "Neo Egoist League of Blue Lock - Teams, Players, Stats, and Valuations.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO Meta Tags -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+  </head>
+  <body class="min-h-screen flex flex-col justify-between">
+    <header
+      class="border-b border-white/10 glass-panel py-4 px-6 md:px-12 sticky top-0 z-50"
+    >
+      <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <a href="/" class="flex items-center gap-3 group">
+          <div
+            class="w-20 h-14 bg-bl-cyan/10 border border-bl-cyan rounded-lg flex items-center justify-center p-2 shadow-[0_0_10px_rgba(0,240,255,0.3)] transition-transform duration-300 group-hover:rotate-2"
+          >
+            <img
+              src="/logos/bluelock_logo.png"
+              alt="Blue Lock Logo"
+              class="w-full h-full object-contain"
+            />
+          </div>
+
+          <div>
+            <h1
+              class="font-display font-black text-xl md:text-2xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-bl-cyan"
+            >
+              NEO EGOIST LEAGUE
+            </h1>
+            <p
+              class="text-[9px] font-mono tracking-[0.25em] text-bl-cyan uppercase"
+            >
+              Project Blue Lock
+            </p>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex gap-6 font-mono text-sm">
+          <a
+            href="/#teams"
+            class="text-slate-300 hover:text-bl-cyan transition-colors duration-200 uppercase tracking-wider"
+            >Equipos</a
+          >
+          <a
+            href="/#ranking"
+            class="text-slate-300 hover:text-bl-cyan transition-colors duration-200 uppercase tracking-wider font-semibold"
+            >Subastas</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 md:px-8 py-8">
+      <slot />
+    </main>
+
+    <footer
+      class="border-t border-white/5 bg-black/40 py-6 px-6 text-center text-xs font-mono text-slate-500"
+    >
+      <div
+        class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4"
+      >
+        Desarrollado para Egoístas. Inspirado en Blue Lock (Muneyuki Kaneshiro &
+        Yusuke Nomura).
+      </div>
+    </footer>
+  </body>
+</html>

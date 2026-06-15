@@ -1,0 +1,172 @@
+---
+import type { Player } from "../data/teams";
+
+interface Props {
+  player: Player;
+  teamColor: string;
+}
+
+const { player, teamColor } = Astro.props;
+
+const positionColors = {
+  FW: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+  MF: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  DF: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  GK: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+};
+
+const formattedBid = player.isMaster
+  ? "MASTER STRIKER"
+  : player.currentBid > 0
+    ? `¥${new Intl.NumberFormat("ja-JP").format(player.currentBid)} M`
+    : "SIN OFERTA";
+
+const statsValues = Object.values(player.stats);
+const overallRating = Math.round(
+  statsValues.reduce((sum, val) => sum + val, 0) / statsValues.length,
+);
+---
+
+<div
+  class="group relative overflow-hidden rounded-2xl border border-white/5 bg-slate-950/70 p-6 backdrop-blur-md transition-all duration-300 hover:border-white/10 hover:shadow-xl"
+  style={`--player-glow: ${teamColor};`}
+>
+  <!-- Background Glow -->
+  <div
+    class="absolute -right-12 -top-12 -z-10 w-24 h-24 rounded-full blur-2xl opacity-10 transition-opacity duration-300 group-hover:opacity-25"
+    style={`background-color: ${teamColor};`}
+  >
+  </div>
+
+  <!-- Main Info -->
+  <div class="flex justify-between items-start gap-4 mb-4">
+    <div>
+      <div class="flex items-center gap-2">
+        <span
+          class={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${positionColors[player.position]}`}
+        >
+          {player.position}
+        </span>
+        {
+          player.isMaster && (
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase">
+              MASTER
+            </span>
+          )
+        }
+      </div>
+      <h4
+        class="font-display font-bold text-xl mt-2 text-white group-hover:text-[var(--player-glow)] transition-colors duration-300"
+      >
+        {player.name}
+      </h4>
+    </div>
+
+    <!-- Overall Rating Badge -->
+    <div
+      class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-center items-center shadow-inner"
+    >
+      <span
+        class="text-[9px] font-mono text-slate-500 uppercase tracking-tighter"
+        >OVR</span
+      >
+      <span class="font-display font-black text-lg text-white leading-none"
+        >{overallRating}</span
+      >
+    </div>
+  </div>
+
+  <!-- Bid / Valuation -->
+  <div
+    class="mb-5 py-2 px-3 rounded-lg bg-white/5 border border-white/5 flex items-center justify-between"
+  >
+    <span class="text-[9px] font-mono text-slate-400 uppercase tracking-wider"
+      >Subasta Actual</span
+    >
+    <span
+      class={`font-display font-bold text-sm ${player.isMaster ? "text-amber-400" : "text-bl-cyan"}`}
+    >
+      {formattedBid}
+    </span>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="space-y-2.5 mb-5">
+    {
+      Object.entries(player.stats).map(([statName, statVal]) => {
+        // Translate stat names
+        const translations = {
+          speed: "VEL",
+          shooting: "TIR",
+          dribbling: "REG",
+          passing: "PAS",
+          defense: "DEF",
+          physical: "FÍS",
+        };
+        const label =
+          translations[statName as keyof typeof translations] ||
+          statName.toUpperCase();
+
+        // Calculate rating letters (S, A, B, C, etc. like in Blue Lock)
+        let rankLetter = "C";
+        if (statVal >= 90) rankLetter = "S";
+        else if (statVal >= 80) rankLetter = "A";
+        else if (statVal >= 70) rankLetter = "B";
+        else if (statVal >= 60) rankLetter = "C";
+        else rankLetter = "D";
+
+        const rankColors = {
+          S: "text-amber-400 font-bold",
+          A: "text-rose-400",
+          B: "text-sky-400",
+          C: "text-slate-400",
+          D: "text-slate-500",
+        };
+
+        return (
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1">
+              <span class="text-slate-500 uppercase tracking-wider">
+                {label}
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class={rankColors[rankLetter as keyof typeof rankColors]}>
+                  {rankLetter}
+                </span>
+                <span class="text-slate-300 font-bold">{statVal}</span>
+              </span>
+            </div>
+            <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden border border-white/5">
+              <div
+                class="h-full rounded-full transition-all duration-500"
+                style={`width: ${statVal}%; background: linear-gradient(90deg, ${teamColor} 40%, #00f0ff);`}
+              />
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+
+  <!-- Playstyle Description -->
+  <p class="text-xs text-slate-400 leading-relaxed font-sans mb-5 italic">
+    "{player.description}"
+  </p>
+
+  <!-- Weapons / Abilities -->
+  <div>
+    <span
+      class="text-[9px] font-mono text-slate-500 block uppercase tracking-wider mb-2"
+      >Habilidades Especiales</span
+    >
+    <div class="flex flex-wrap gap-1.5">
+      {
+        player.specialAbilities.map((ability) => (
+          <span class="text-[10px] font-sans px-2.5 py-0.5 rounded-full bg-white/5 border border-white/5 text-slate-300">
+            {ability}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", sans-serif;
+  --font-display: "Orbitron", sans-serif;
+  --font-mono: "Space Grotesk", sans-serif;
+
+  /* Neon and Accent Colors */
+  --color-bl-cyan: #00f0ff;
+  --color-bl-cyan-glow: rgba(0, 240, 255, 0.4);
+  --color-dark-bg: #05070f;
+  --color-dark-card: rgba(10, 15, 30, 0.7);
+
+  /* Team Colors */
+  --color-team-bm-red: #ff0055;
+  --color-team-bm-gold: #ffd700;
+  
+  --color-team-mc-blue: #00aaff;
+  --color-team-mc-silver: #a0aec0;
+  
+  --color-team-ub-black: #111111;
+  --color-team-ub-gold: #c5a059;
+  
+  --color-team-fcb-yellow: #ffcc00;
+  --color-team-fcb-blue: #004dff;
+  --color-team-fcb-garnet: #990033;
+  
+  --color-team-pxg-purple: #6a0dad;
+  --color-team-pxg-pink: #ff1493;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #05070f;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #00f0ff;
+  box-shadow: 0 0 10px #00f0ff;
+}
+
+body {
+  background-color: #04060d;
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.12) 0%, transparent 60%),
+    radial-gradient(circle at 100% 70%, rgba(106, 13, 173, 0.08) 0%, transparent 50%),
+    linear-gradient(rgba(255, 255, 255, 0.007) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.007) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 45px 45px, 45px 45px;
+  background-attachment: fixed;
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(10, 15, 30, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-panel-glow {
+  box-shadow: 0 8px 32px 0 rgba(0, 240, 255, 0.05);
+}
+
+/* Custom Hexagon background clip/shape if needed */
+.hexagon {
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}
+
+.hexagon-border {
+  position: relative;
+}
+
+/* Neon glow animations */
+@keyframes neonPulse {
+  0%, 100% {
+    opacity: 0.8;
+    box-shadow: 0 0 15px var(--glow-color, rgba(0, 240, 255, 0.4));
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 25px var(--glow-color, rgba(0, 240, 255, 0.6));
+  }
+}
+
+.animate-neon-pulse {
+  animation: neonPulse 3s infinite ease-in-out;
+}
